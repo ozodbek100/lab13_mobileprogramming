@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motion_lab/demos/explicit_demo.dart';
 import 'package:motion_lab/demos/implicit_demo.dart';
+import 'package:motion_lab/demos/staggered_demo.dart';
 
 void main() {
   group('ImplicitDemo', () {
@@ -32,6 +34,29 @@ void main() {
         matching: find.byType(FadeTransition),
       ));
       expect(fade.opacity.value, 1.0);
+    });
+  });
+
+  group('Explicit and staggered', () {
+    testWidgets('explicit demo shows 50 % after 1 s of a 2 s animation',
+        (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: ExplicitDemo()));
+      expect(find.text('0 %'), findsOneWidget);
+
+      await tester.tap(find.text('Forward'));
+      await tester.pump(); // first frame: the ticker starts
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.text('50 %'), findsOneWidget);
+    });
+
+    testWidgets('staggered demo box is 200 wide at the end', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: StaggeredDemo()));
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+
+      expect(tester.getSize(find.byKey(const Key('box'))).width, 200);
     });
   });
 }
