@@ -1,0 +1,37 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:motion_lab/demos/implicit_demo.dart';
+
+void main() {
+  group('ImplicitDemo', () {
+    testWidgets('box width is between 100 and 220 mid-animation, 220 at end',
+        (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: ImplicitDemo()));
+      expect(tester.getSize(find.byType(AnimatedContainer)).width, 100);
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pump(); // starts the animation
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final mid = tester.getSize(find.byType(AnimatedContainer)).width;
+      expect(mid, greaterThan(100));
+      expect(mid, lessThan(220));
+
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(AnimatedContainer)).width, 220);
+    });
+
+    testWidgets('AnimatedOpacity reaches 1.0 after the tap', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: ImplicitDemo()));
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+
+      final fade = tester.widget<FadeTransition>(find.descendant(
+        of: find.byType(AnimatedOpacity),
+        matching: find.byType(FadeTransition),
+      ));
+      expect(fade.opacity.value, 1.0);
+    });
+  });
+}
