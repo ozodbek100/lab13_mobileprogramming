@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motion_lab/demos/animated_list_demo.dart';
+import 'package:motion_lab/demos/custom_demo.dart';
 import 'package:motion_lab/demos/explicit_demo.dart';
+import 'package:motion_lab/demos/hero_demo.dart';
 import 'package:motion_lab/demos/implicit_demo.dart';
 import 'package:motion_lab/demos/staggered_demo.dart';
-import 'package:motion_lab/demos/animated_list_demo.dart';
-import 'package:motion_lab/demos/hero_demo.dart';
+import 'package:motion_lab/widgets/ring_painter.dart';
+import 'package:motion_lab/widgets/wave_painter.dart';
 
 void main() {
   group('ImplicitDemo', () {
@@ -52,7 +55,17 @@ void main() {
       expect(find.text('50 %'), findsOneWidget);
     });
 
-      group('Hero and list', () {
+    testWidgets('staggered demo box is 200 wide at the end', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: StaggeredDemo()));
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+
+      expect(tester.getSize(find.byKey(const Key('box'))).width, 200);
+    });
+  });
+
+  group('Hero and list', () {
     testWidgets('list: add Item 4, then delete it', (tester) async {
       await tester.pumpWidget(const MaterialApp(home: AnimatedListDemo()));
 
@@ -80,13 +93,20 @@ void main() {
     });
   });
 
-    testWidgets('staggered demo box is 200 wide at the end', (tester) async {
-      await tester.pumpWidget(const MaterialApp(home: StaggeredDemo()));
+  group('Custom', () {
+    test('RingPainter.shouldRepaint compares the sweep', () {
+      expect(RingPainter(0.5).shouldRepaint(RingPainter(0.5)), isFalse);
+      expect(RingPainter(0.5).shouldRepaint(RingPainter(0.75)), isTrue);
+    });
 
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pumpAndSettle();
+    testWidgets('CustomDemo runs for 1 s and paints a WavePainter',
+        (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: CustomDemo()));
+      await tester.pump(const Duration(seconds: 1)); // not pumpAndSettle: it repeats forever
 
-      expect(tester.getSize(find.byKey(const Key('box'))).width, 200);
+      expect(tester.takeException(), isNull);
+      final paints = tester.widgetList<CustomPaint>(find.byType(CustomPaint));
+      expect(paints.any((p) => p.painter is WavePainter), isTrue);
     });
   });
 }
