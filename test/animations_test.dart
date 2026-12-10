@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:motion_lab/demos/explicit_demo.dart';
 import 'package:motion_lab/demos/implicit_demo.dart';
 import 'package:motion_lab/demos/staggered_demo.dart';
+import 'package:motion_lab/demos/animated_list_demo.dart';
+import 'package:motion_lab/demos/hero_demo.dart';
 
 void main() {
   group('ImplicitDemo', () {
@@ -49,6 +51,34 @@ void main() {
 
       expect(find.text('50 %'), findsOneWidget);
     });
+
+      group('Hero and list', () {
+    testWidgets('list: add Item 4, then delete it', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: AnimatedListDemo()));
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pump(); // starts the insert animation
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('Item 4'), findsOneWidget);
+
+      await tester.pumpAndSettle(); // let the insert finish before tapping
+      await tester.tap(find.descendant(
+        of: find.widgetWithText(ListTile, 'Item 4'),
+        matching: find.byIcon(Icons.delete),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Item 4'), findsNothing);
+    });
+
+    testWidgets('hero: tapping the first box opens box-0', (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: HeroDemo()));
+
+      await tester.tap(find.byKey(const Key('tile-0')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('box-0'), findsOneWidget);
+    });
+  });
 
     testWidgets('staggered demo box is 200 wide at the end', (tester) async {
       await tester.pumpWidget(const MaterialApp(home: StaggeredDemo()));
